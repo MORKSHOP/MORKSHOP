@@ -1,74 +1,57 @@
 name: generate animation
 
 on:
-  # run automatically every 24 hours
-  schedule:
-    - cron: "0 */24 * * *"
-
-  # allows to manually run the job at any time
+  push:
+    branches: [main]
   workflow_dispatch:
 
-  # run on every push on the main branch
-  push:
-    branches:
-      - main
+permissions:
+  contents: write
+
+concurrency:
+  group: generate-animation
+  cancel-in-progress: true
 
 jobs:
   generate:
-    permissions:
-      contents: write
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-
     steps:
-      # TEMPORAL (diagnostico): dias activos y repos privados con actividad
-      - name: diagnose token
-        env:
-          TOKEN: ${{ secrets.CONTRIBUTIONS_TOKEN }}
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # El action de Platane/snk lee las contribuciones de la API de GitHub, pero la
+      # API solo devuelve las PUBLICAS (las privadas necesitan el scope read:user).
+      # Por eso descargamos su generador y le inyectamos contributions.json, que
+      # contiene todos los dias activos reales del usuario.
+      - name: Descargar el generador de Platane/snk
         run: |
-          set +e
-          mkdir -p dist
-          if [ -z "$TOKEN" ]; then
-            echo "SECRET=AUSENTE" > dist/diag.txt
-            exit 0
+          set -euo pipefail
+          REF=d8f6715049803e982ee5ff501b6b9b7d5deeb09b # tag v3.5.0
+          BASE="https://raw.githubusercontent.com/Platane/snk/${REF}/svg-only/dist"
+          mkdir -p .snk
+          for f in index.js 578.index.js 642.index.js 680.index.js; do
+            curl -fsSL "${BASE}/${f}" -o ".snk/${f}"
+          done
+
+      - name: Generar el gusanito
+        run: node -r ./scripts/snake-preload.js .snk/index.js
+
+      - name: Subir a la rama output
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin output
+          git worktree add "${RUNNER_TEMP}/out" origin/output --detach
+          cp dist/github-contribution-grid-snake.svg dist/github-contribution-grid-snake-dark.svg "${RUNNER_TEMP}/out/"
+          cd "${RUNNER_TEMP}/out"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "El gusanito ya esta actualizado"
+          else
+            git commit -m "Actualiza el gusanito con las contribuciones reales"
+            git push origin HEAD:output
           fi
-          SCOPES=$(curl -s -D - -o /dev/null -H "Authorization: Bearer $TOKEN" https://api.github.com/user | grep -i '^x-oauth-scopes:' | sed 's/^[^:]*: *//' | tr -d '\r')
-          QA='{"query":"query { viewer { contributionsCollection { contributionCalendar { weeks { contributionDays { date contributionCount } } } } } }"}'
-          QB='{"query":"query { viewer { repositories(affiliations: [OWNER, COLLABORATOR], privacy: PRIVATE, first: 20) { nodes { name pushedAt } } } }"}'
-          RA=$(curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" https://api.github.com/graphql --data "$QA")
-          RB=$(curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" https://api.github.com/graphql --data "$QB")
-          DIAS=$(echo "$RA" | jq -r '[.data.viewer.contributionsCollection.contributionCalendar.weeks[].contributionDays[] | select(.contributionCount > 0)] | length' 2>/dev/null)
-          SUMA=$(echo "$RA" | jq -r '[.data.viewer.contributionsCollection.contributionCalendar.weeks[].contributionDays[] | select(.contributionCount > 0) | .contributionCount] | add' 2>/dev/null)
-          FECHAS=$(echo "$RA" | jq -r '[.data.viewer.contributionsCollection.contributionCalendar.weeks[].contributionDays[] | select(.contributionCount > 0) | "\(.date):\(.contributionCount)"] | join(" ")' 2>/dev/null)
-          PRIV=$(echo "$RB" | jq -r '[.data.viewer.repositories.nodes[] | "\(.name)@\(.pushedAt[0:10)]"] | join(" ")' 2>/dev/null)
-          ERR=$(echo "$RA$RB" | grep -o '"message":"[^"]*"' | head -1 | cut -c1-70)
-          {
-            echo "SCOPES=${SCOPES:-ninguno}"
-            echo "DIAS_ACTIVOS_API=${DIAS:-0}"
-            echo "SUMA_CONTRIB_API=${SUMA:-0}"
-            echo "FECHAS=${FECHAS:-ninguna}"
-            echo "REPOS_PRIVADOS=${PRIV:-ninguno}"
-            echo "ERROR=${ERR:-ninguno}"
-          } > dist/diag.txt
-
-      # generates a snake game from a github user (<github_user_name>) contributions graph
-      - name: generate github-contribution-grid-snake.svg
-        uses: Platane/snk/svg-only@v3
-        env:
-          # PAT con acceso a los repos privados para que el gusanito vea las 217
-          # contribuciones. Si el secreto no existe, usa el token del repo (actual).
-          GITHUB_TOKEN: ${{ secrets.CONTRIBUTIONS_TOKEN || github.token }}
-        with:
-          github_user_name: ${{ github.repository_owner }}
-          outputs: |
-            dist/github-contribution-grid-snake.svg
-            dist/github-contribution-grid-snake-dark.svg?palette=github-dark
-
-      # push the content of <build_dir> to the output branch
-      - name: push github-contribution-grid-snake.svg to the output branch
-        uses: crazy-max/ghaction-github-pages@v3.1.0
-        with:
-          target_branch: output
-          build_dir: dist
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
