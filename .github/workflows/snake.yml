@@ -24,6 +24,10 @@ jobs:
       # generates a snake game from a github user (<github_user_name>) contributions graph
       - name: generate github-contribution-grid-snake.svg
         uses: Platane/snk/svg-only@v3
+        env:
+          # PAT con acceso a los repos privados para que el gusanito vea las 217
+          # contribuciones. Si el secreto no existe, usa el token del repo (actual).
+          GITHUB_TOKEN: ${{ secrets.CONTRIBUTIONS_TOKEN || github.token }}
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
