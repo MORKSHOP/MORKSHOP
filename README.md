@@ -22,10 +22,8 @@
   <!-- Navegación interna -->
   <sub>
     <a href="#sobre-mi"><b>Sobre mí</b></a> &nbsp;·&nbsp;
-    <a href="#proyectos"><b>Proyectos</b></a> &nbsp;·&nbsp;
     <a href="#stack"><b>Stack</b></a> &nbsp;·&nbsp;
-    <a href="#estadisticas"><b>Estadísticas</b></a> &nbsp;·&nbsp;
-    <a href="#contacto"><b>Contacto</b></a>
+    <a href="#estadisticas"><b>Estadísticas</b></a>
   </sub>
 
 </div>
@@ -40,42 +38,6 @@
 - 💻 Estudiante apasionado por la ingeniería de software y la resolución eficiente de problemas.
 - ⚙️ Enfoque principal en el desarrollo web moderno, arquitectura de software y diseño relacional.
 - 🎯 Filosofía de trabajo: el código es la herramienta, pero el problema siempre viene primero.
-
----
-
-<a id="proyectos"></a>
-### 🌟 Proyectos Destacados
-
-<!--
-  ⚠️ PENDIENTE: tu cuenta solo tiene 1 repo público (este perfil).
-  Cuando tengas repos, reemplaza cada tarjeta por uno real, así:
-
-  <img src="https://github-readme-stats.vercel.app/api/pin/?username=edgaralejandro0105-stack&repo=NOMBRE_REPO&theme=algolia&hide_border=true&border_radius=10" height="165" alt="Nombre del proyecto" />
-
--->
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>📦 Nombre del proyecto 1</h3>
-      <p>Descripción corta: qué resuelve y para quién.</p>
-      <p>
-        <img alt="React" src="https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black">
-        <img alt="Node.js" src="https://img.shields.io/badge/Node.js-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white">
-      </p>
-      <p><a href="https://github.com/edgaralejandro0105-stack/REPO_1"><b>Repositorio</b></a></p>
-    </td>
-    <td width="50%" valign="top">
-      <h3>📦 Nombre del proyecto 2</h3>
-      <p>Descripción corta: qué resuelve y para quién.</p>
-      <p>
-        <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white">
-        <img alt="Express" src="https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white">
-      </p>
-      <p><a href="https://github.com/edgaralejandro0105-stack/REPO_2"><b>Repositorio</b></a></p>
-    </td>
-  </tr>
-</table>
 
 ---
 
@@ -118,28 +80,30 @@
   </picture>
 </div>
 
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://streak-stats.demolab.com?user=edgaralejandro0105-stack&theme=algolia&hide_border=true&locale=es">
+    <img src="https://streak-stats.demolab.com?user=edgaralejandro0105-stack&hide_border=true&locale=es" height="150" alt="Racha de contribuciones de edgaralejandro0105-stack" />
+  </picture>
+</div>
+
 <br />
 
-<a id="contacto"></a>
-### 📬 Contacto
-
 <!--
-  ⚠️ PENDIENTE: la API de GitHub no expone tu email, blog ni Twitter.
-  Borra los que no apliquen y rellena los que sí.
+  🐍 Gusanito de contribuciones (Platane/snk).
+  IMPORTANTE: este SVG lo genera TU propia GitHub Action en la rama "output".
+  No copiar la URL de otro usuario, mostraría SU actividad.
 -->
 <div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/edgaralejandro0105-stack/edgaralejandro0105-stack/output/github-contribution-grid-snake-dark.svg">
+    <img src="https://raw.githubusercontent.com/edgaralejandro0105-stack/edgaralejandro0105-stack/output/github-contribution-grid-snake.svg" width="100%" alt="Serpiente animada de contribuciones a GitHub" />
+  </picture>
+</div>
 
-  ¿Tienes una idea, un proyecto o una duda? Escríbeme.
+<br />
 
-  <br /><br />
-
-  <a href="mailto:TU_EMAIL@ejemplo.com"><img src="https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" /></a>
-  <a href="https://www.linkedin.com/in/TU_USUARIO"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
-  <a href="https://github.com/edgaralejandro0105-stack"><img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" /></a>
-
-  <br /><br />
-
+<div align="center">
   <!-- Footer Banner en degradado inverso -->
   <img src="https://capsule-render.vercel.app/api?type=waving&color=0:40E0D0,100:0052D4&height=100&section=footer" width="100%" alt="" />
-
 </div>
