@@ -21,6 +21,22 @@ jobs:
     timeout-minutes: 5
 
     steps:
+      # TEMPORAL (diagnostico): reporta si el secreto del PAT existe y su tipo
+      - name: diagnose token
+        env:
+          TOKEN: ${{ secrets.CONTRIBUTIONS_TOKEN }}
+        run: |
+          mkdir -p dist
+          if [ -z "$TOKEN" ]; then
+            echo "SECRET=AUSENTE (no existe o mal nombre)" > dist/diag.txt
+          elif [ "${TOKEN:0:4}" = "ghp_" ]; then
+            echo "SECRET=PRESENTE tipo=CLASICO" > dist/diag.txt
+          elif [ "${TOKEN:0:11}" = "github_pat_" ]; then
+            echo "SECRET=PRESENTE tipo=FINEGRAINED" > dist/diag.txt
+          else
+            echo "SECRET=PRESENTE tipo=DESCONOCIDO" > dist/diag.txt
+          fi
+
       # generates a snake game from a github user (<github_user_name>) contributions graph
       - name: generate github-contribution-grid-snake.svg
         uses: Platane/snk/svg-only@v3
