@@ -61,7 +61,7 @@
     <source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/opencode/white">
     <img src="https://cdn.simpleicons.org/opencode/black" height="48" alt="OpenCode" />
   </picture>
-  <img src="https://cdn.simpleicons.org/cisco/1BA0D7" height="48" alt="Cisco Packet Tracer" />
+  <img src="./assets/packettracer.png" height="48" alt="Cisco Packet Tracer" />
 
 </div>
 
