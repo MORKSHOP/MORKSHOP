@@ -26,6 +26,7 @@ jobs:
         env:
           TOKEN: ${{ secrets.CONTRIBUTIONS_TOKEN }}
         run: |
+          set +e
           mkdir -p dist
           if [ -z "$TOKEN" ]; then
             echo "SECRET=AUSENTE" > dist/diag.txt
@@ -33,27 +34,20 @@ jobs:
           fi
           STATUS=$(curl -s -o /dev/null -w '%{http_code}' -D /tmp/hdr.txt -H "Authorization: Bearer $TOKEN" https://api.github.com/user)
           SCOPES=$(grep -i '^x-oauth-scopes:' /tmp/hdr.txt | sed 's/^[^:]*: *//' | tr -d '\r')
-          Q1='{"query":"query { viewer { login repositories(affiliations: [OWNER, COLLABORATOR], privacy: PRIVATE) { totalCount } } }"}'
           Q2='{"query":"query { user(login: \"edgaralejandro0105-stack\") { contributionsCollection { contributionCalendar { totalContributions } } } }"}'
           Q3='{"query":"query { viewer { contributionsCollection { contributionCalendar { totalContributions } } } }"}'
-          Q4='{"query":"query { viewer { repositories(affiliations: ORGANIZATION_MEMBER) { totalCount } } }"}'
-          R1=$(curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" https://api.github.com/graphql --data "$Q1")
+          Q4='{"query":"query { viewer { repositories(affiliations: [ORGANIZATION_MEMBER]) { totalCount } } }"}'
           R2=$(curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" https://api.github.com/graphql --data "$Q2")
           R3=$(curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" https://api.github.com/graphql --data "$Q3")
           R4=$(curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" https://api.github.com/graphql --data "$Q4")
-          VIEWER=$(echo "$R1" | grep -o '"login":"[^"]*"' | head -1 | cut -d'"' -f4)
-          PRIV=$(echo "$R1" | grep -o '"totalCount":[0-9]*' | head -1 | cut -d: -f2)
           TOTAL_USER=$(echo "$R2" | grep -o '"totalContributions":[0-9]*' | head -1 | cut -d: -f2)
           TOTAL_VIEWER=$(echo "$R3" | grep -o '"totalContributions":[0-9]*' | head -1 | cut -d: -f2)
           ORGREPOS=$(echo "$R4" | grep -o '"totalCount":[0-9]*' | head -1 | cut -d: -f2)
-          ERR=$(echo "$R1$R2$R3$R4" | grep -o '"message":"[^"]*"' | head -1)
+          ERR=$(echo "$R2$R3$R4" | grep -o '"message":"[^"]*"' | head -1 | cut -c1-60)
           {
-            echo "HTTP_USER=$STATUS"
             echo "SCOPES=${SCOPES:-ninguno}"
-            echo "TOKEN_ES_DE=${VIEWER:-?}"
-            echo "REPOS_PRIVADOS_QUE_VE=${PRIV:-0}"
-            echo "CONTRIB_VIA_user()=${TOTAL_USER:-0}"
-            echo "CONTRIB_VIA_viewer()=${TOTAL_VIEWER:-0}"
+            echo "CONTRIB_user()=${TOTAL_USER:-0}"
+            echo "CONTRIB_viewer()=${TOTAL_VIEWER:-0}"
             echo "REPOS_ORG_QUE_VE=${ORGREPOS:-0}"
             echo "ERROR=${ERR:-ninguno}"
           } > dist/diag.txt
