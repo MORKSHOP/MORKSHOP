@@ -21,21 +21,27 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      # TEMPORAL (diagnostico): reporta si el secreto del PAT existe y su tipo
+      # TEMPORAL (diagnostico): scopes del token y cuantas contribuciones ve
       - name: diagnose token
         env:
           TOKEN: ${{ secrets.CONTRIBUTIONS_TOKEN }}
         run: |
           mkdir -p dist
           if [ -z "$TOKEN" ]; then
-            echo "SECRET=AUSENTE (no existe o mal nombre)" > dist/diag.txt
-          elif [ "${TOKEN:0:4}" = "ghp_" ]; then
-            echo "SECRET=PRESENTE tipo=CLASICO" > dist/diag.txt
-          elif [ "${TOKEN:0:11}" = "github_pat_" ]; then
-            echo "SECRET=PRESENTE tipo=FINEGRAINED" > dist/diag.txt
-          else
-            echo "SECRET=PRESENTE tipo=DESCONOCIDO" > dist/diag.txt
+            echo "SECRET=AUSENTE" > dist/diag.txt
+            exit 0
           fi
+          STATUS=$(curl -s -o /dev/null -w '%{http_code}' -D /tmp/hdr.txt -H "Authorization: Bearer $TOKEN" https://api.github.com/user)
+          SCOPES=$(grep -i '^x-oauth-scopes:' /tmp/hdr.txt | sed 's/^[^:]*: *//' | tr -d '\r')
+          RESP=$(curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" https://api.github.com/graphql --data '{"query":"query { user(login: \"edgaralejandro0105-stack\") { contributionsCollection { contributionCalendar { totalContributions } } } }"}')
+          TOTAL=$(echo "$RESP" | grep -o '"totalContributions":[0-9]*' | head -1 | cut -d: -f2)
+          ERR=$(echo "$RESP" | grep -o '"message":"[^"]*"' | head -1)
+          {
+            echo "HTTP_USER=$STATUS"
+            echo "SCOPES=${SCOPES:-ninguno}"
+            echo "TOTAL_QUE_VE=${TOTAL:-0}"
+            echo "ERROR=${ERR:-ninguno}"
+          } > dist/diag.txt
 
       # generates a snake game from a github user (<github_user_name>) contributions graph
       - name: generate github-contribution-grid-snake.svg
