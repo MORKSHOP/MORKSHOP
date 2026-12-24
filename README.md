@@ -56,6 +56,12 @@
 
   <p><b>Herramientas & Flujo de Trabajo</b></p>
   <img src="https://skillicons.dev/icons?i=git,github,vscode,postman&theme=dark" alt="Herramientas: Git, GitHub, VS Code y Postman" />
+  <br /><br />
+  <img src="./assets/antigravity.png" height="48" alt="Antigravity IDE" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/opencode/white">
+    <img src="https://cdn.simpleicons.org/opencode/black" height="48" alt="OpenCode" />
+  </picture>
 
 </div>
 
