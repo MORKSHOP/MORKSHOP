@@ -7,7 +7,7 @@
 
   <!-- Animación Soy Alejo con tipografía robótica -->
   <a href="https://github.com/DenverCoder1/readme-typing-svg">
-    <img src="https://readme-typing-svg.demolab.com?font=Press+Start+2P&size=20&pause=1200&color=40E0D0&center=true&vCenter=true&width=550&height=50&lines=SOY_ALEJO.EXE;INIT_DEV_SESSION_%3E_ALEJO;SYS.USER_NAME%3D'ALEJO'" alt="Animación de texto: Soy Alejo" />
+    <img src="https://readme-typing-svg.demolab.com?font=Press+Start+2P&size=20&pause=1200&color=40E0D0&center=true&vCenter=true&width=550&height=50&lines=SOY_MORKSHOP.EXE;INIT_DEV_SESSION_%3E_MORKSHOP;SYS.USER_NAME%3D'MORKSHOP'" alt="Animación de texto: Soy Alejo" />
   </a>
 
   <p><strong>Estudiante de Ingeniería de Sistemas | Desarrollador Web Full Stack</strong></p>
