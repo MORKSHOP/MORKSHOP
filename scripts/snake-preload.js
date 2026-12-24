@@ -58,7 +58,7 @@ const payload = {
 // inputs que lee el action (solo si no vienen ya del workflow)
 process.env.GITHUB_TOKEN = process.env.GITHUB_TOKEN || "local-fake-token";
 process.env.INPUT_GITHUB_USER_NAME =
-  process.env.INPUT_GITHUB_USER_NAME || "edgaralejandro0105-stack";
+  process.env.INPUT_GITHUB_USER_NAME || "MORKSHOP";
 if (!process.env.INPUT_OUTPUTS) {
   process.env.INPUT_OUTPUTS = [
     "dist/github-contribution-grid-snake.svg",
