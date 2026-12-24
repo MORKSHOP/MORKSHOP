@@ -33,12 +33,19 @@ jobs:
           fi
           STATUS=$(curl -s -o /dev/null -w '%{http_code}' -D /tmp/hdr.txt -H "Authorization: Bearer $TOKEN" https://api.github.com/user)
           SCOPES=$(grep -i '^x-oauth-scopes:' /tmp/hdr.txt | sed 's/^[^:]*: *//' | tr -d '\r')
-          RESP=$(curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" https://api.github.com/graphql --data '{"query":"query { user(login: \"edgaralejandro0105-stack\") { contributionsCollection { contributionCalendar { totalContributions } } } }"}')
-          TOTAL=$(echo "$RESP" | grep -o '"totalContributions":[0-9]*' | head -1 | cut -d: -f2)
-          ERR=$(echo "$RESP" | grep -o '"message":"[^"]*"' | head -1)
+          Q1='{"query":"query { viewer { login repositories(affiliations: [OWNER, COLLABORATOR], privacy: PRIVATE) { totalCount } } }"}'
+          Q2='{"query":"query { user(login: \"edgaralejandro0105-stack\") { contributionsCollection { contributionCalendar { totalContributions } } } }"}'
+          R1=$(curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" https://api.github.com/graphql --data "$Q1")
+          R2=$(curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" https://api.github.com/graphql --data "$Q2")
+          VIEWER=$(echo "$R1" | grep -o '"login":"[^"]*"' | head -1 | cut -d'"' -f4)
+          PRIV=$(echo "$R1" | grep -o '"totalCount":[0-9]*' | head -1 | cut -d: -f2)
+          TOTAL=$(echo "$R2" | grep -o '"totalContributions":[0-9]*' | head -1 | cut -d: -f2)
+          ERR=$(echo "$R1$R2" | grep -o '"message":"[^"]*"' | head -1)
           {
             echo "HTTP_USER=$STATUS"
             echo "SCOPES=${SCOPES:-ninguno}"
+            echo "TOKEN_ES_DE=${VIEWER:-?}"
+            echo "REPOS_PRIVADOS_QUE_VE=${PRIV:-0}"
             echo "TOTAL_QUE_VE=${TOTAL:-0}"
             echo "ERROR=${ERR:-ninguno}"
           } > dist/diag.txt
