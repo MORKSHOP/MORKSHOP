@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      # TEMPORAL (diagnostico): scopes del token y cuantas contribuciones ve
+      # TEMPORAL (diagnostico): dias activos y repos privados con actividad
       - name: diagnose token
         env:
           TOKEN: ${{ secrets.CONTRIBUTIONS_TOKEN }}
@@ -32,23 +32,22 @@ jobs:
             echo "SECRET=AUSENTE" > dist/diag.txt
             exit 0
           fi
-          STATUS=$(curl -s -o /dev/null -w '%{http_code}' -D /tmp/hdr.txt -H "Authorization: Bearer $TOKEN" https://api.github.com/user)
-          SCOPES=$(grep -i '^x-oauth-scopes:' /tmp/hdr.txt | sed 's/^[^:]*: *//' | tr -d '\r')
-          Q2='{"query":"query { user(login: \"edgaralejandro0105-stack\") { contributionsCollection { contributionCalendar { totalContributions } } } }"}'
-          Q3='{"query":"query { viewer { contributionsCollection { contributionCalendar { totalContributions } } } }"}'
-          Q4='{"query":"query { viewer { repositories(affiliations: [ORGANIZATION_MEMBER]) { totalCount } } }"}'
-          R2=$(curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" https://api.github.com/graphql --data "$Q2")
-          R3=$(curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" https://api.github.com/graphql --data "$Q3")
-          R4=$(curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" https://api.github.com/graphql --data "$Q4")
-          TOTAL_USER=$(echo "$R2" | grep -o '"totalContributions":[0-9]*' | head -1 | cut -d: -f2)
-          TOTAL_VIEWER=$(echo "$R3" | grep -o '"totalContributions":[0-9]*' | head -1 | cut -d: -f2)
-          ORGREPOS=$(echo "$R4" | grep -o '"totalCount":[0-9]*' | head -1 | cut -d: -f2)
-          ERR=$(echo "$R2$R3$R4" | grep -o '"message":"[^"]*"' | head -1 | cut -c1-60)
+          SCOPES=$(curl -s -D - -o /dev/null -H "Authorization: Bearer $TOKEN" https://api.github.com/user | grep -i '^x-oauth-scopes:' | sed 's/^[^:]*: *//' | tr -d '\r')
+          QA='{"query":"query { viewer { contributionsCollection { contributionCalendar { weeks { contributionDays { date contributionCount } } } } } }"}'
+          QB='{"query":"query { viewer { repositories(affiliations: [OWNER, COLLABORATOR], privacy: PRIVATE, first: 20) { nodes { name pushedAt } } } }"}'
+          RA=$(curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" https://api.github.com/graphql --data "$QA")
+          RB=$(curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" https://api.github.com/graphql --data "$QB")
+          DIAS=$(echo "$RA" | jq -r '[.data.viewer.contributionsCollection.contributionCalendar.weeks[].contributionDays[] | select(.contributionCount > 0)] | length' 2>/dev/null)
+          SUMA=$(echo "$RA" | jq -r '[.data.viewer.contributionsCollection.contributionCalendar.weeks[].contributionDays[] | select(.contributionCount > 0) | .contributionCount] | add' 2>/dev/null)
+          FECHAS=$(echo "$RA" | jq -r '[.data.viewer.contributionsCollection.contributionCalendar.weeks[].contributionDays[] | select(.contributionCount > 0) | "\(.date):\(.contributionCount)"] | join(" ")' 2>/dev/null)
+          PRIV=$(echo "$RB" | jq -r '[.data.viewer.repositories.nodes[] | "\(.name)@\(.pushedAt[0:10)]"] | join(" ")' 2>/dev/null)
+          ERR=$(echo "$RA$RB" | grep -o '"message":"[^"]*"' | head -1 | cut -c1-70)
           {
             echo "SCOPES=${SCOPES:-ninguno}"
-            echo "CONTRIB_user()=${TOTAL_USER:-0}"
-            echo "CONTRIB_viewer()=${TOTAL_VIEWER:-0}"
-            echo "REPOS_ORG_QUE_VE=${ORGREPOS:-0}"
+            echo "DIAS_ACTIVOS_API=${DIAS:-0}"
+            echo "SUMA_CONTRIB_API=${SUMA:-0}"
+            echo "FECHAS=${FECHAS:-ninguna}"
+            echo "REPOS_PRIVADOS=${PRIV:-ninguno}"
             echo "ERROR=${ERR:-ninguno}"
           } > dist/diag.txt
 
